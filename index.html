@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102a23">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Ekonomi AI</title>
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#17231e;--muted:#68756e;--green:#145c43;--line:#e1e8e2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+header{background:#102a23;color:white;padding:22px 18px 20px;border-radius:0 0 24px 24px}header h1{margin:0;font-size:25px}header p{margin:7px 0 0;color:#c5d8ce;font-size:13px}
+main{padding:15px;max-width:720px;margin:auto}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:-3px}
+.metric,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;font-size:17px;margin-top:7px;overflow-wrap:anywhere}
+.card{margin-top:13px}.card h2{font-size:17px;margin:0 0 12px}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+label{display:block;font-size:12px;color:var(--muted);margin:9px 0 5px}input,select,button{font:inherit;border-radius:10px;width:100%;padding:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}button{border:0;background:var(--green);color:white;font-weight:650;margin-top:10px;cursor:pointer}.secondary{background:#edf4ef;color:var(--green);border:1px solid #d5e5d9}.danger{background:#a83232}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;color:var(--muted);font-size:11px;padding:7px 2px;margin:0;flex:1}nav button.active{color:var(--green);font-weight:800}
+.page{display:none}.page.active{display:block}.tx{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.tx:last-child{border:0}.tx small{display:block;color:var(--muted);margin-top:3px}.amount{font-weight:700;white-space:nowrap}.out{color:#a83232}.in{color:var(--green)}.progress{height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:8px 0}.progress span{display:block;height:100%;background:#2f8a63}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.hide{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>💰 Ekonomi AI</h1><p>Din personliga ekonomipanel · mobilversion</p></header>
+<main>
+<section id="home" class="page active">
+<div class="summary">
+<div class="metric"><small>Inkomster</small><strong id="income">0 kr</strong></div>
+<div class="metric"><small>Utgifter</small><strong id="expenses">0 kr</strong></div>
+<div class="metric"><small>Netto</small><strong id="net">0 kr</strong></div>
+</div>
+<div class="card"><h2>📊 Utgifter per kategori</h2><div id="categorySummary" class="note">Lägg till transaktioner för att se översikten.</div></div>
+<div class="card"><h2>Senaste transaktioner</h2><div id="recent"></div></div>
+<div class="card"><h2>📅 Period</h2><label>Välj månad</label><input id="month" type="month"></div>
+</section>
+<section id="transactions" class="page">
+<div class="card"><h2>Ny transaktion</h2>
+<label>Beskrivning</label><input id="description" placeholder="Ex. Matbutik eller lön">
+<div class="row"><div><label>Belopp (SEK)</label><input id="amount" type="number" min="0" step="0.01" placeholder="0"></div><div><label>Typ</label><select id="kind"><option value="Utgift">Utgift</option><option value="Inkomst">Inkomst</option></select></div></div>
+<div class="row"><div><label>Kategori</label><select id="category"><option>Boende</option><option>Mat</option><option>Transport</option><option>Shopping</option><option>Nöje</option><option>Abonnemang</option><option>Hälsa</option><option>Resor</option><option>Sparande</option><option>Övrigt</option></select></div><div><label>Datum</label><input id="date" type="date"></div></div>
+<button id="addTx">Spara transaktion</button></div>
+<div class="card"><h2>Alla transaktioner</h2><div id="allTx"></div></div>
+</section>
+<section id="budget" class="page">
+<div class="card"><h2>🎯 Månadsbudget</h2><label>Kategori</label><select id="budgetCategory"><option>Boende</option><option>Mat</option><option>Transport</option><option>Shopping</option><option>Nöje</option><option>Abonnemang</option><option>Hälsa</option><option>Resor</option><option>Sparande</option><option>Övrigt</option></select><label>Budget (kr)</label><input id="budgetAmount" type="number" min="0" placeholder="Ex. 2500"><button id="saveBudget">Spara budget</button></div>
+<div class="card"><h2>Budgetuppföljning</h2><div id="budgets"></div></div>
+</section>
+<section id="goals" class="page">
+<div class="card"><h2>🐷 Sparmål</h2><label>Målets namn</label><input id="goalName" placeholder="Ex. Buffert eller resa"><div class="row"><div><label>Målsumma (kr)</label><input id="goalTarget" type="number" min="1"></div><div><label>Sparat (kr)</label><input id="goalSaved" type="number" min="0" value="0"></div></div><label>Måldatum</label><input id="goalDate" type="date"><button id="addGoal">Lägg till sparmål</button></div><div class="card"><h2>Dina mål</h2><div id="goalList"></div></div>
+<div class="card"><h2>💳 Lån och skulder</h2><label>Namn</label><input id="debtName" placeholder="Ex. billån"><div class="row"><div><label>Skuld (kr)</label><input id="debtBalance" type="number" min="0"></div><div><label>Ränta %</label><input id="debtInterest" type="number" min="0" step=".1"></div></div><button id="addDebt">Lägg till skuld</button><div id="debtList"></div></div>
+</section>
+<section id="settings" class="page">
+<div class="card"><h2>📥 Exportera / säkerhetskopiera</h2><p class="note">Dina uppgifter sparas i webbläsarens lokala lagring på den här mobilen. Exportera regelbundet en säkerhetskopia.</p><button id="export" class="secondary">Exportera backup (JSON)</button><label>Importera backup</label><input id="backupFile" type="file" accept=".json,application/json"><button id="import" class="secondary">Importera backup</button></div>
+<div class="card"><h2>CSV-import</h2><p class="note">CSV-kolumner: date,description,amount,category,kind. Datum YYYY-MM-DD. Belopp positivt; typ Utgift/Inkomst.</p><input id="csvFile" type="file" accept=".csv,text/csv"><button id="csvImport" class="secondary">Importera CSV</button></div>
+<div class="card"><h2>🔐 Bankkoppling och AI</h2><p class="note">Handelsbanken är inte kopplad ännu. Bankanslutning kräver godkänd leverantör, separat samtycke och autentisering via bankens officiella flöde. Den här prototypen begär aldrig BankID-koder eller banklösenord.</p></div>
+<div class="card"><h2>Återställning</h2><p class="note">Tar bort all data från den här webbläsaren.</p><button id="clear" class="danger">Radera all lokal data</button></div>
+</section>
+</main>
+<nav>
+<button class="active" data-page="home">⌂<br>Översikt</button><button data-page="transactions">＋<br>Transaktioner</button><button data-page="budget">▤<br>Budget</button><button data-page="goals">◎<br>Sparmål</button><button data-page="settings">⚙<br>Mer</button>
+</nav>
+<script src="app.js"></script>
+</body></html>
